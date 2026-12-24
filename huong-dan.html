@@ -20,7 +20,7 @@
   </header>
   <main class="doc">
 <h1>Hướng dẫn triển khai OneNest</h1>
-<p>Dựng một hệ OneNest mới từ đầu: cài máy Kho, khai báo thông số, cài các gói liên quan, ghép thiết bị và nghiệm thu. Viết cho bản 0.44.0.</p>
+<p>Dựng một hệ OneNest mới từ đầu: cài máy Kho, khai báo thông số, cài các gói liên quan, ghép thiết bị và nghiệm thu. Viết cho bản 0.45.0.</p>
 <p>Mỗi hệ là độc lập: Mã nhà, Mã quản trị, sổ thiết bị và bot đều riêng. Hai hệ không nhìn thấy nhau, và không có gì cần chép từ hệ này sang hệ khác.</p>
 <nav class="toc"><a href="#1-mô-hình">1. Mô hình</a><a href="#2-cần-có">2. Cần có</a><a href="#3-bộ-gói">3. Bộ gói</a><a href="#4-cài-máy-kho">4. Cài máy Kho</a><a href="#5-khai-báo-thông-số">5. Khai báo thông số</a><a href="#6-các-gói-liên-quan">6. Các gói liên quan</a><a href="#7-vào-kho-từ-ngoài-nhà-tuỳ-chọn">7. Vào Kho từ ngoài nhà (tuỳ chọn)</a><a href="#8-cài-thiết-bị">8. Cài thiết bị</a><a href="#9-kiểm-tra-và-nghiệm-thu">9. Kiểm tra và nghiệm thu</a><a href="#10-cập-nhật-chuyển-máy-gỡ">10. Cập nhật, chuyển máy, gỡ</a><a href="#11-gặp-trục-trặc">11. Gặp trục trặc</a></nav>
 <h2 id="1-mô-hình">1. Mô hình</h2>
@@ -74,6 +74,7 @@
 <tr><td><code>-Config</code></td><td>File <code>kho.json</code> viết sẵn, thay cho các tham số Kho ở trên</td><td>Không có</td></tr>
 <tr><td><code>-Semantic</code></td><td>Bật tìm ảnh theo nội dung</td><td>Tắt</td></tr>
 <tr><td><code>-Ffmpeg</code></td><td>Cài ffmpeg bằng winget nếu máy chưa có</td><td>Không cài</td></tr>
+<tr><td><code>-Scrcpy</code></td><td>Cài scrcpy bằng winget nếu máy chưa có (điều khiển điện thoại Android từ máy này)</td><td>Không cài</td></tr>
 <tr><td><code>-Tailscale</code></td><td>Cài Tailscale bằng winget nếu máy chưa có</td><td>Không cài</td></tr>
 <tr><td><code>-Funnel</code></td><td>Cổng công khai (443, 8443 hoặc 10000) để mở Kho ra internet qua Tailscale Funnel</td><td>Không mở</td></tr>
 <tr><td><code>-Ask</code></td><td>Hỏi từng bước thay cho truyền tham số</td><td>—</td></tr>
@@ -157,6 +158,7 @@
 <tr><td>Thư viện Visual C++ 2015–2022 (x64)</td><td>Luôn cần</td><td>Đã kèm trong bản Windows từ 0.42.0. Bản cũ hơn: <code>winget install Microsoft.VCRedist.2015+.x64</code></td></tr>
 <tr><td>ffmpeg</td><td>Xem ảnh HEIC của iPhone, tạo ảnh thu nhỏ cho video</td><td><code>.\setup-hub.ps1 -InstallDir &lt;nơi cài&gt; -Ffmpeg</code>, hoặc <code>winget install Gyan.FFmpeg</code></td></tr>
 <tr><td>HEVC Video Extensions</td><td>Thay cho ffmpeg, chỉ để đọc HEIC</td><td>Microsoft Store</td></tr>
+<tr><td>scrcpy</td><td>Xem và điều khiển điện thoại Android từ máy tính: chuột phải vào điện thoại trên màn hình OneNest. Điện thoại phải bật "Gỡ lỗi không dây" (Tuỳ chọn nhà phát triển) và ghép một lần bằng mã</td><td><code>.\setup-hub.ps1 -InstallDir &lt;nơi cài&gt; -Scrcpy</code>, hoặc <code>winget install Genymobile.scrcpy</code></td></tr>
 <tr><td>Tailscale</td><td>Vào Kho từ ngoài nhà</td><td><code>.\setup-hub.ps1 -InstallDir &lt;nơi cài&gt; -Tailscale</code>, rồi <code>tailscale up</code> để đăng nhập</td></tr>
 <tr><td>winget ("App Installer")</td><td>Để script tự cài hai gói trên</td><td>Có sẵn trên Windows 11 và Windows 10 mới; máy cũ cài từ Microsoft Store</td></tr>
 <tr><td>Mô hình nhận dạng ảnh (khoảng 212 MB)</td><td>Tìm ảnh theo nội dung</td><td>App tự tải khi bật tính năng; cần internet một lần</td></tr></tbody></table></div>
