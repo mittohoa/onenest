@@ -20,7 +20,7 @@
   </header>
   <main class="doc">
 <h1>Hướng dẫn triển khai OneNest</h1>
-<p>Dựng một hệ OneNest mới từ đầu: cài máy Kho, khai báo thông số, cài các gói liên quan, ghép thiết bị và nghiệm thu. Viết cho bản 0.47.0.</p>
+<p>Dựng một hệ OneNest mới từ đầu: cài máy Kho, khai báo thông số, cài các gói liên quan, ghép thiết bị và nghiệm thu. Viết cho bản 0.48.0.</p>
 <p>Mỗi hệ là độc lập: Mã nhà, Mã quản trị, sổ thiết bị và bot đều riêng. Hai hệ không nhìn thấy nhau, và không có gì cần chép từ hệ này sang hệ khác.</p>
 <nav class="toc"><a href="#1-mô-hình">1. Mô hình</a><a href="#2-cần-có">2. Cần có</a><a href="#3-bộ-gói">3. Bộ gói</a><a href="#4-cài-máy-kho">4. Cài máy Kho</a><a href="#5-khai-báo-thông-số">5. Khai báo thông số</a><a href="#6-các-gói-liên-quan">6. Các gói liên quan</a><a href="#7-vào-kho-từ-ngoài-nhà-tuỳ-chọn">7. Vào Kho từ ngoài nhà (tuỳ chọn)</a><a href="#8-cài-thiết-bị">8. Cài thiết bị</a><a href="#9-kiểm-tra-và-nghiệm-thu">9. Kiểm tra và nghiệm thu</a><a href="#10-cập-nhật-chuyển-máy-gỡ">10. Cập nhật, chuyển máy, gỡ</a><a href="#11-gặp-trục-trặc">11. Gặp trục trặc</a></nav>
 <h2 id="1-mô-hình">1. Mô hình</h2>
@@ -172,6 +172,7 @@ tailscale up
 <p>Sau đó trong app bật <strong>Cho phép vào từ ngoài nhà</strong> và nhập địa chỉ script in ra. Điện thoại mở app một lần khi ở nhà để nhận địa chỉ này.</p>
 <p>Mở Kho ra internet là quyết định của chủ nhà: khi đó ai biết địa chỉ cũng tới được trang đăng nhập, và Mã nhà là lớp khoá duy nhất (khoá tạm theo địa chỉ sau nhiều lần nhập sai). Chi tiết và phương án Cloudflare Tunnel ở <code>REMOTE.md</code> trong bộ gói.</p>
 <h2 id="8-cài-thiết-bị">8. Cài thiết bị</h2>
+<p><strong>Lấy APK ở đâu.</strong> Trong bộ gói, trên trang Releases, hoặc ngay từ Kho: mở trang web của Kho bằng trình duyệt trên điện thoại (địa chỉ hiện ở Thiết bị này trên máy Kho), nhập Mã nhà, bấm dòng <strong>App Android … ⤓</strong>.</p>
 <p><strong>Android</strong></p>
 <ol><li>Chép file <code>.apk</code> sang máy và mở để cài; cho phép cài từ nguồn này khi được hỏi.</li><li>Mở app, chọn <strong>Thiết bị dùng Kho</strong>, bấm <strong>Quét mã QR của Kho</strong>. Trên máy Kho bấm nút QR ở góc trên phải.</li><li>Nếu Kho đặt chờ duyệt: trang quản trị → <strong>Thiết bị</strong> → duyệt.</li><li>Quyền thông báo, sao lưu ảnh, đồng bộ thư mục: để chủ máy tự bật.</li><li>Máy của người quản trị: <strong>Thiết bị này → nhập Mã quản trị</strong>.</li></ol>
 <p><strong>iPhone, iPad, máy không cài app.</strong> Mở trình duyệt tới địa chỉ của Kho (hiện ở mã QR chia sẻ trên máy Kho), nhập Mã nhà. Lần đầu trình duyệt báo chứng chỉ không tin cậy vì Kho dùng chứng chỉ tự ký; chọn tiếp tục.</p>
