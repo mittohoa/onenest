@@ -20,7 +20,7 @@
   </header>
   <main class="doc">
 <h1>Hướng dẫn triển khai OneNest</h1>
-<p>Dựng một hệ OneNest mới từ đầu: cài máy Kho, khai báo thông số, cài các gói liên quan, ghép thiết bị và nghiệm thu. Viết cho bản 0.42.0.</p>
+<p>Dựng một hệ OneNest mới từ đầu: cài máy Kho, khai báo thông số, cài các gói liên quan, ghép thiết bị và nghiệm thu. Viết cho bản 0.44.0.</p>
 <p>Mỗi hệ là độc lập: Mã nhà, Mã quản trị, sổ thiết bị và bot đều riêng. Hai hệ không nhìn thấy nhau, và không có gì cần chép từ hệ này sang hệ khác.</p>
 <nav class="toc"><a href="#1-mô-hình">1. Mô hình</a><a href="#2-cần-có">2. Cần có</a><a href="#3-bộ-gói">3. Bộ gói</a><a href="#4-cài-máy-kho">4. Cài máy Kho</a><a href="#5-khai-báo-thông-số">5. Khai báo thông số</a><a href="#6-các-gói-liên-quan">6. Các gói liên quan</a><a href="#7-vào-kho-từ-ngoài-nhà-tuỳ-chọn">7. Vào Kho từ ngoài nhà (tuỳ chọn)</a><a href="#8-cài-thiết-bị">8. Cài thiết bị</a><a href="#9-kiểm-tra-và-nghiệm-thu">9. Kiểm tra và nghiệm thu</a><a href="#10-cập-nhật-chuyển-máy-gỡ">10. Cập nhật, chuyển máy, gỡ</a><a href="#11-gặp-trục-trặc">11. Gặp trục trặc</a></nav>
 <h2 id="1-mô-hình">1. Mô hình</h2>
@@ -65,7 +65,7 @@
 <p>Có bốn nơi khai báo, dùng theo thứ tự ưu tiên: tham số của script → file <code>kho.json</code> → file <code>.env</code> → trong app. Mọi thứ khai báo lúc cài đều sửa lại được trong app về sau.</p>
 <h3 id="5-1-tham-số-của-setup-hub-ps1">5.1 Tham số của <code>setup-hub.ps1</code></h3>
 <div class="tbl"><table><thead><tr><th>Tham số</th><th>Ý nghĩa</th><th>Mặc định</th></tr></thead><tbody>
-<tr><td><code>-InstallDir</code></td><td>Nơi cài. App nằm ở <code>&lt;nơi cài&gt;\app</code></td><td><code>F:\ONE-SHARE</code> nếu có ổ F, không thì ổ còn trống nhiều nhất</td></tr>
+<tr><td><code>-InstallDir</code></td><td>Nơi cài. App nằm ở <code>&lt;nơi cài&gt;\app</code></td><td>Nơi đang cài nếu máy đã có OneNest; không thì <code>&lt;ổ còn trống nhiều nhất, trừ ổ Windows&gt;\ONE-SHARE</code></td></tr>
 <tr><td><code>-Source</code></td><td>Thư mục hoặc file <code>.zip</code> chứa app</td><td>File <code>*-windows.zip</code> cạnh script</td></tr>
 <tr><td><code>-KhoName</code></td><td>Tên Kho hiện trên các thiết bị</td><td>Hỏi ở màn hình cài đặt lần đầu</td></tr>
 <tr><td><code>-KhoDir</code></td><td>Thư mục chứa dữ liệu Kho</td><td><code>&lt;nơi cài&gt;\kho</code></td></tr>
@@ -94,7 +94,9 @@
   "semanticSearch": false,
   "remoteAccess": false,
   "remoteUrl": "",
-  "telegramStore": false
+  "telegramStore": false,
+  "modelUrl": "",
+  "policy": { "trashDays": 30, "versionKeep": 10, "warnPercent": 90, "criticalPercent": 97 }
 }</code></pre>
 <div class="tbl"><table><thead><tr><th>Khoá</th><th>Ý nghĩa</th><th>Mặc định</th></tr></thead><tbody>
 <tr><td><code>hub</code></td><td><code>true</code> = máy này là Kho</td><td><code>true</code></td></tr>
@@ -107,7 +109,22 @@
 <tr><td><code>semanticSearch</code></td><td>Tìm ảnh theo nội dung (tải mô hình khoảng 212 MB một lần)</td><td><code>false</code></td></tr>
 <tr><td><code>remoteAccess</code></td><td>Nhận kết nối từ ngoài nhà. Chỉ có hiệu lực khi <code>remoteUrl</code> hợp lệ</td><td><code>false</code></td></tr>
 <tr><td><code>remoteUrl</code></td><td>Địa chỉ từ xa của Kho, ví dụ <code>https://&lt;tên-máy&gt;.&lt;tên-mạng&gt;.ts.net:8443</code></td><td>Trống</td></tr>
-<tr><td><code>telegramStore</code></td><td>Cho phép cất file gửi vào bot lên Kho</td><td><code>false</code></td></tr></tbody></table></div>
+<tr><td><code>telegramStore</code></td><td>Cho phép cất file gửi vào bot lên Kho</td><td><code>false</code></td></tr>
+<tr><td><code>modelUrl</code></td><td>Nơi tải mô hình tìm ảnh thay cho nguồn mặc định, khi nơi triển khai không ra được internet. Đặt ba file mô hình lên một máy trong mạng rồi trỏ tới thư mục đó (<code>http://…</code>). File tải về vẫn được đối chiếu mã băm</td><td>Trống</td></tr>
+<tr><td><code>policy</code></td><td>Các ngưỡng vận hành, xem bảng dưới. Có khoá lạ hoặc giá trị ngoài khoảng thì cả nhóm bị bỏ qua, Kho dùng mặc định</td><td>Mặc định</td></tr></tbody></table></div>
+<p>Ngưỡng vận hành trong <code>policy</code> — khai báo lúc dựng, sửa về sau ở trang quản trị → <strong>Chính sách Kho</strong>:</p>
+<div class="tbl"><table><thead><tr><th>Khoá</th><th>Ý nghĩa</th><th>Mặc định</th><th>Khoảng</th></tr></thead><tbody>
+<tr><td><code>trashDays</code></td><td>Giữ file trong thùng rác (ngày)</td><td>30</td><td>1–365</td></tr>
+<tr><td><code>versionKeep</code></td><td>Số bản cũ giữ cho mỗi file</td><td>10</td><td>1–50</td></tr>
+<tr><td><code>versionDays</code></td><td>Giữ bản cũ của file (ngày)</td><td>90</td><td>1–3650</td></tr>
+<tr><td><code>warnPercent</code></td><td>Cảnh báo khi ổ đầy tới (%)</td><td>90</td><td>50–98</td></tr>
+<tr><td><code>criticalPercent</code></td><td>Báo nguy cấp khi ổ đầy tới (%), phải lớn hơn <code>warnPercent</code></td><td>97</td><td>51–99</td></tr>
+<tr><td><code>logMonths</code></td><td>Giữ lịch sử hoạt động (tháng)</td><td>12</td><td>1–120</td></tr>
+<tr><td><code>lockoutFailures</code></td><td>Khoá tạm một địa chỉ sau số lần nhập sai mã mỗi phút</td><td>8</td><td>3–50</td></tr>
+<tr><td><code>backupOverdueDays</code></td><td>Báo khi chưa sao lưu được quá (ngày)</td><td>3</td><td>1–30</td></tr>
+<tr><td><code>weeklyReportHour</code></td><td>Giờ gửi báo cáo tuần, sáng thứ Hai</td><td>8</td><td>0–23</td></tr>
+<tr><td><code>tgDailyFiles</code></td><td>Số file bot nhận tối đa mỗi ngày</td><td>200</td><td>1–5000</td></tr>
+<tr><td><code>tgDailyMb</code></td><td>Dung lượng bot nhận tối đa mỗi ngày (MB)</td><td>1024</td><td>1–102400</td></tr></tbody></table></div>
 <h3 id="5-3-file-env-bot-telegram">5.3 File <code>.env</code> — bot Telegram</h3>
 <p>Chép <code>.env.example</code> thành <code>.env</code>, điền giá trị, truyền bằng <code>-EnvFile</code> (hoặc đặt cạnh bộ gói khi dùng <code>CAI-KHO.cmd</code>). App nhập một lần ở lần chạy đầu. <strong>Mỗi hệ một bot riêng</strong> — hai Kho dùng chung một bot sẽ giành tin của nhau.</p>
 <div class="tbl"><table><thead><tr><th>Biến</th><th>Ý nghĩa</th></tr></thead><tbody>
@@ -126,6 +143,7 @@
 <tr><td>Thư mục riêng</td><td>Trang quản trị → Thư mục riêng</td><td>Có mã khôi phục riêng</td></tr>
 <tr><td>Che tên file trong tin của bot</td><td>Thiết bị này</td><td></td></tr>
 <tr><td>Sao lưu ảnh, đồng bộ thư mục</td><td>Trên từng điện thoại</td><td>Chủ máy tự chọn thư mục</td></tr></tbody></table></div>
+<p>Các cổng mạng (mục 5.5) là hằng số của giao thức, không đổi được: mọi thiết bị phải dùng chung.</p>
 <p>Từ bản 0.42.0, máy đã nhập Mã quản trị đổi được từ xa: tên Kho, giờ sao lưu, truy cập qua trình duyệt, vào từ ngoài nhà, báo cáo tuần, che tên file. Mã nhà, Mã quản trị, thư mục Kho, thư mục sao lưu và token bot chỉ đổi tại máy Kho.</p>
 <h3 id="5-5-mạng">5.5 Mạng</h3>
 <div class="tbl"><table><thead><tr><th>Cổng</th><th>Giao thức</th><th>Dùng để</th></tr></thead><tbody>
