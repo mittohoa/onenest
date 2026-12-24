@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn triển khai OneNest — OneNest</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="index.html"><img src="logo.svg" alt="OneNest"></a>
+    <a href="index.html" class="brand">One<b>Nest</b></a>
+    <nav>
+      <a href="index.html#tai-ve">Tải về</a>
+      <a href="huong-dan.html" class="on">Hướng dẫn triển khai</a>
+      <a href="chinh-sach.html">Quyền riêng tư</a>
+    </nav>
+  </header>
+  <main class="doc">
+<h1>Hướng dẫn triển khai OneNest</h1>
+<p>Dựng một hệ OneNest mới từ đầu: cài máy Kho, khai báo thông số, cài các gói liên quan, ghép thiết bị và nghiệm thu. Viết cho bản 0.42.0.</p>
+<p>Mỗi hệ là độc lập: Mã nhà, Mã quản trị, sổ thiết bị và bot đều riêng. Hai hệ không nhìn thấy nhau, và không có gì cần chép từ hệ này sang hệ khác.</p>
+<nav class="toc"><a href="#1-mô-hình">1. Mô hình</a><a href="#2-cần-có">2. Cần có</a><a href="#3-bộ-gói">3. Bộ gói</a><a href="#4-cài-máy-kho">4. Cài máy Kho</a><a href="#5-khai-báo-thông-số">5. Khai báo thông số</a><a href="#6-các-gói-liên-quan">6. Các gói liên quan</a><a href="#7-vào-kho-từ-ngoài-nhà-tuỳ-chọn">7. Vào Kho từ ngoài nhà (tuỳ chọn)</a><a href="#8-cài-thiết-bị">8. Cài thiết bị</a><a href="#9-kiểm-tra-và-nghiệm-thu">9. Kiểm tra và nghiệm thu</a><a href="#10-cập-nhật-chuyển-máy-gỡ">10. Cập nhật, chuyển máy, gỡ</a><a href="#11-gặp-trục-trặc">11. Gặp trục trặc</a></nav>
+<h2 id="1-mô-hình">1. Mô hình</h2>
+<ul><li><strong>Kho</strong>: một máy Windows bật thường xuyên, giữ dữ liệu chung. Mỗi hệ có một Kho.</li><li><strong>Thiết bị dùng Kho</strong>: điện thoại Android và PC khác cài app OneNest; iPhone và máy không cài app dùng qua trình duyệt.</li><li><strong>Mã nhà</strong>: khoá chung của cả hệ, do Kho tự sinh. Thiết bị nhận Mã nhà khi quét QR của Kho.</li><li><strong>Mã quản trị</strong>: khoá riêng cho việc quản trị (duyệt thiết bị, thùng rác, cấu hình). Chỉ đưa cho máy của người quản trị.</li></ul>
+<p>Thiết bị và Kho nói chuyện trực tiếp trong mạng nhà qua HTTPS. Không có máy chủ trung gian.</p>
+<h2 id="2-cần-có">2. Cần có</h2>
+<div class="tbl"><table><thead><tr><th>Thành phần</th><th>Yêu cầu</th></tr></thead><tbody>
+<tr><td>Máy Kho</td><td>Windows 10 hoặc 11, 64-bit, bật thường xuyên, nên cắm dây mạng vào router</td></tr>
+<tr><td>Ổ chứa Kho</td><td>Không phải ổ Windows, còn trống nhiều</td></tr>
+<tr><td>Ổ sao lưu</td><td>Một <strong>ổ cứng vật lý khác</strong> (ổ gắn ngoài cũng được). Hai phân vùng trên cùng một ổ không tính</td></tr>
+<tr><td>Điện thoại</td><td>Android 7 trở lên, cùng mạng wifi với Kho khi ghép</td></tr>
+<tr><td>Mạng</td><td>Router thường; wifi "khách" (guest) hay cách ly thiết bị nên không dùng được</td></tr>
+<tr><td>Internet</td><td>Chỉ cần lúc cài nếu chọn cài ffmpeg hoặc Tailscale, và khi bật tìm ảnh theo nội dung</td></tr></tbody></table></div>
+<h2 id="3-bộ-gói">3. Bộ gói</h2>
+<p>Tải <strong>bộ triển khai đầy đủ</strong> ở <a href="index.html#tai-ve">trang chủ</a> và giải nén ra một thư mục (đừng chạy thẳng từ trong file nén).</p>
+<div class="tbl"><table><thead><tr><th>File</th><th>Dùng để</th></tr></thead><tbody>
+<tr><td><code>CAI-KHO.cmd</code></td><td>Bấm đúp trên máy sẽ làm Kho: tự xin quyền quản trị, hỏi từng bước rồi cài</td></tr>
+<tr><td><code>CAI-MAY-DUNG-KHO.cmd</code></td><td>Bấm đúp trên PC khác chỉ dùng Kho</td></tr>
+<tr><td><code>setup-hub.ps1</code></td><td>Script cài. Chạy tay khi cần tham số riêng (mục 5.1)</td></tr>
+<tr><td><code>kiem-tra.ps1</code></td><td>Kiểm sau khi cài. Chỉ đọc, không thay đổi gì</td></tr>
+<tr><td><code>onenest-&lt;bản&gt;-windows.zip</code></td><td>App Windows, kèm thư viện Visual C++</td></tr>
+<tr><td><code>onenest-&lt;bản&gt;-arm64-v8a.apk</code></td><td>Android — hầu hết điện thoại từ 2017</td></tr>
+<tr><td><code>onenest-&lt;bản&gt;-armeabi-v7a.apk</code></td><td>Android 32-bit đời cũ</td></tr>
+<tr><td><code>onenest-&lt;bản&gt;-x86_64.apk</code></td><td>Máy ảo Android, một số Chromebook</td></tr>
+<tr><td><code>.env.example</code></td><td>Mẫu khai báo bot Telegram (mục 5.3)</td></tr>
+<tr><td><code>kho.example.json</code></td><td>Mẫu cấu hình Kho viết sẵn (mục 5.2)</td></tr>
+<tr><td><code>INSTALL.md</code>, <code>REMOTE.md</code>, <code>TRIEN-KHAI.md</code></td><td>Tài liệu đi kèm, đọc được khi không có mạng</td></tr>
+<tr><td><code>SHA256SUMS.txt</code></td><td>Mã kiểm của các file</td></tr></tbody></table></div>
+<p>Kiểm bộ gói không hỏng (PowerShell, trong thư mục bộ gói) — không in ra gì là tốt:</p>
+<pre><code>Get-Content SHA256SUMS.txt | ForEach-Object { $h, $f = $_ -split '  ', 2; if ((Get-FileHash $f -Algorithm SHA256).Hash -ne $h) { "HỎNG: $f" } }</code></pre>
+<h2 id="4-cài-máy-kho">4. Cài máy Kho</h2>
+<p><strong>Cách nhanh.</strong> Bấm đúp <code>CAI-KHO.cmd</code>, đồng ý cấp quyền quản trị, rồi trả lời: cài vào ổ nào, tên Kho, thư mục sao lưu, có cài ffmpeg và Tailscale không. Nếu có file <code>.env</code> cạnh bộ gói, cấu hình bot được nhập luôn.</p>
+<p><strong>Xem trước, không thay đổi gì:</strong></p>
+<pre><code>Set-ExecutionPolicy -Scope Process Bypass
+.\setup-hub.ps1 -Ask -DryRun</code></pre>
+<p><strong>Một lệnh, không hỏi</strong> (PowerShell chạy bằng quyền Administrator):</p>
+<pre><code>.\setup-hub.ps1 -InstallDir D:\ONE-SHARE -KhoName 'Kho nhà' -BackupDir E:\ -EnvFile .\.env -Ffmpeg</code></pre>
+<p>Script sẽ: chép app vào <code>&lt;nơi cài&gt;\app</code>, tạo thư mục Kho <code>&lt;nơi cài&gt;\kho</code>, đặt tự chạy cùng Windows, tạo hai lối tắt ngoài màn hình (<strong>OneNest</strong> và <strong>Quản trị OneNest</strong>), mở tường lửa cho mạng Riêng tư, viết cấu hình Kho, rồi mở app.</p>
+<p>Sau khi app mở, vào <strong>Thiết bị này</strong>:</p>
+<ol><li>Đặt <strong>Mã quản trị</strong>. Không đặt thì máy nào có Mã nhà cũng vào được trang quản trị.</li><li>Nếu có bot: bấm <strong>Lưu và gửi thử</strong>, kiểm có tin trong kênh.</li><li>Ghi <strong>Mã nhà</strong> và <strong>Mã quản trị</strong> ra giấy hoặc trình quản lý mật khẩu. Cài lại Windows mà không có Mã nhà thì mọi thiết bị phải ghép lại.</li></ol>
+<h2 id="5-khai-báo-thông-số">5. Khai báo thông số</h2>
+<p>Có bốn nơi khai báo, dùng theo thứ tự ưu tiên: tham số của script → file <code>kho.json</code> → file <code>.env</code> → trong app. Mọi thứ khai báo lúc cài đều sửa lại được trong app về sau.</p>
+<h3 id="5-1-tham-số-của-setup-hub-ps1">5.1 Tham số của <code>setup-hub.ps1</code></h3>
+<div class="tbl"><table><thead><tr><th>Tham số</th><th>Ý nghĩa</th><th>Mặc định</th></tr></thead><tbody>
+<tr><td><code>-InstallDir</code></td><td>Nơi cài. App nằm ở <code>&lt;nơi cài&gt;\app</code></td><td><code>F:\ONE-SHARE</code> nếu có ổ F, không thì ổ còn trống nhiều nhất</td></tr>
+<tr><td><code>-Source</code></td><td>Thư mục hoặc file <code>.zip</code> chứa app</td><td>File <code>*-windows.zip</code> cạnh script</td></tr>
+<tr><td><code>-KhoName</code></td><td>Tên Kho hiện trên các thiết bị</td><td>Hỏi ở màn hình cài đặt lần đầu</td></tr>
+<tr><td><code>-KhoDir</code></td><td>Thư mục chứa dữ liệu Kho</td><td><code>&lt;nơi cài&gt;\kho</code></td></tr>
+<tr><td><code>-BackupDir</code></td><td>Nơi sao lưu Kho. App tự tạo thư mục con <code>OneNest sao lưu</code></td><td>Chưa sao lưu</td></tr>
+<tr><td><code>-EnvFile</code></td><td>File <code>.env</code> chứa cấu hình bot</td><td>Không có</td></tr>
+<tr><td><code>-Config</code></td><td>File <code>kho.json</code> viết sẵn, thay cho các tham số Kho ở trên</td><td>Không có</td></tr>
+<tr><td><code>-Semantic</code></td><td>Bật tìm ảnh theo nội dung</td><td>Tắt</td></tr>
+<tr><td><code>-Ffmpeg</code></td><td>Cài ffmpeg bằng winget nếu máy chưa có</td><td>Không cài</td></tr>
+<tr><td><code>-Tailscale</code></td><td>Cài Tailscale bằng winget nếu máy chưa có</td><td>Không cài</td></tr>
+<tr><td><code>-Funnel</code></td><td>Cổng công khai (443, 8443 hoặc 10000) để mở Kho ra internet qua Tailscale Funnel</td><td>Không mở</td></tr>
+<tr><td><code>-Ask</code></td><td>Hỏi từng bước thay cho truyền tham số</td><td>—</td></tr>
+<tr><td><code>-Client</code></td><td>Cài cho PC chỉ dùng Kho: không tạo thư mục Kho, không viết cấu hình Kho</td><td>—</td></tr>
+<tr><td><code>-DryRun</code></td><td>In ra những gì sẽ làm rồi dừng</td><td>—</td></tr>
+<tr><td><code>-NoLaunch</code></td><td>Cài xong không mở app</td><td>—</td></tr></tbody></table></div>
+<p>Có <code>-KhoName</code>, <code>-KhoDir</code>, <code>-BackupDir</code>, <code>-Semantic</code> hoặc <code>-Config</code> thì Kho được cấu hình sẵn: app mở thẳng vào màn hình chính, bỏ qua màn hình cài đặt lần đầu.</p>
+<h3 id="5-2-file-kho-json">5.2 File <code>kho.json</code></h3>
+<p>Đặt cạnh file chạy (<code>&lt;nơi cài&gt;\app\kho.json</code>). App đọc <strong>một lần</strong> ở lần chạy đầu; Kho đã cài đặt rồi thì bỏ qua, không ghi đè. File này không chứa bí mật — Mã nhà và Mã quản trị luôn do app tự sinh.</p>
+<pre><code>{
+  "hub": true,
+  "name": "Kho nhà",
+  "storageDir": "D:\\ONE-SHARE\\kho",
+  "webAccess": true,
+  "backupDir": "",
+  "backupHour": 2,
+  "weeklyReport": true,
+  "semanticSearch": false,
+  "remoteAccess": false,
+  "remoteUrl": "",
+  "telegramStore": false
+}</code></pre>
+<div class="tbl"><table><thead><tr><th>Khoá</th><th>Ý nghĩa</th><th>Mặc định</th></tr></thead><tbody>
+<tr><td><code>hub</code></td><td><code>true</code> = máy này là Kho</td><td><code>true</code></td></tr>
+<tr><td><code>name</code></td><td>Tên Kho</td><td>Tên máy Windows</td></tr>
+<tr><td><code>storageDir</code></td><td>Thư mục chứa dữ liệu Kho, đường dẫn tuyệt đối. Không ghi được vào đó thì cả file bị bỏ qua và màn hình cài đặt hiện như thường</td><td>Thư mục mặc định của app — nên khai báo</td></tr>
+<tr><td><code>webAccess</code></td><td>Cho máy không cài app vào bằng trình duyệt</td><td><code>true</code></td></tr>
+<tr><td><code>backupDir</code></td><td>Thư mục sao lưu; để trống = chưa sao lưu</td><td>Trống</td></tr>
+<tr><td><code>backupHour</code></td><td>Giờ sao lưu hằng ngày, 0–23</td><td><code>2</code></td></tr>
+<tr><td><code>weeklyReport</code></td><td>Gửi báo cáo tuần qua bot</td><td><code>true</code></td></tr>
+<tr><td><code>semanticSearch</code></td><td>Tìm ảnh theo nội dung (tải mô hình khoảng 212 MB một lần)</td><td><code>false</code></td></tr>
+<tr><td><code>remoteAccess</code></td><td>Nhận kết nối từ ngoài nhà. Chỉ có hiệu lực khi <code>remoteUrl</code> hợp lệ</td><td><code>false</code></td></tr>
+<tr><td><code>remoteUrl</code></td><td>Địa chỉ từ xa của Kho, ví dụ <code>https://&lt;tên-máy&gt;.&lt;tên-mạng&gt;.ts.net:8443</code></td><td>Trống</td></tr>
+<tr><td><code>telegramStore</code></td><td>Cho phép cất file gửi vào bot lên Kho</td><td><code>false</code></td></tr></tbody></table></div>
+<h3 id="5-3-file-env-bot-telegram">5.3 File <code>.env</code> — bot Telegram</h3>
+<p>Chép <code>.env.example</code> thành <code>.env</code>, điền giá trị, truyền bằng <code>-EnvFile</code> (hoặc đặt cạnh bộ gói khi dùng <code>CAI-KHO.cmd</code>). App nhập một lần ở lần chạy đầu. <strong>Mỗi hệ một bot riêng</strong> — hai Kho dùng chung một bot sẽ giành tin của nhau.</p>
+<div class="tbl"><table><thead><tr><th>Biến</th><th>Ý nghĩa</th></tr></thead><tbody>
+<tr><td><code>tele_bot_token</code></td><td>Token do @BotFather cấp (<code>/newbot</code>)</td></tr>
+<tr><td><code>tele_channel_id</code></td><td>Kênh hoặc nhóm nhận cảnh báo. Kênh có dạng <code>-100xxxxxxxxxx</code>; bot phải là quản trị viên của kênh</td></tr>
+<tr><td><code>tele_bot_chat_id</code></td><td>ID Telegram của quản trị viên, cách nhau bằng dấu phẩy. Chỉ những ID này dùng được lệnh điều khiển (<code>/revoke</code>, <code>/lock</code>…). Nhắn bot từ chat riêng để biết ID của mình</td></tr>
+<tr><td><code>tele_bot</code>, <code>tele_bot_username</code></td><td>Chỉ để ghi nhớ, app không đọc</td></tr></tbody></table></div>
+<p>File <code>.env</code> là bí mật: không gửi, không đăng, không đưa vào kho mã.</p>
+<h3 id="5-4-khai-báo-trong-app">5.4 Khai báo trong app</h3>
+<p>Những mục này chỉ đặt trong app, trên máy Kho (<strong>Thiết bị này</strong>) hoặc trang quản trị:</p>
+<div class="tbl"><table><thead><tr><th>Mục</th><th>Ở đâu</th><th>Ghi chú</th></tr></thead><tbody>
+<tr><td>Mã quản trị</td><td>Thiết bị này</td><td>Nên đặt ngay sau khi cài</td></tr>
+<tr><td>Thiết bị mới phải chờ duyệt</td><td>Trang quản trị → Thiết bị</td><td>Bật khi Mã nhà có thể đã lộ</td></tr>
+<tr><td>Thiết bị mới là khách (chỉ xem)</td><td>Trang quản trị → Thiết bị</td><td></td></tr>
+<tr><td>Hạn mức dung lượng</td><td>Trang quản trị → Thiết bị</td><td>Mặc định cho máy mới, và riêng từng máy</td></tr>
+<tr><td>Thư mục riêng</td><td>Trang quản trị → Thư mục riêng</td><td>Có mã khôi phục riêng</td></tr>
+<tr><td>Che tên file trong tin của bot</td><td>Thiết bị này</td><td></td></tr>
+<tr><td>Sao lưu ảnh, đồng bộ thư mục</td><td>Trên từng điện thoại</td><td>Chủ máy tự chọn thư mục</td></tr></tbody></table></div>
+<p>Từ bản 0.42.0, máy đã nhập Mã quản trị đổi được từ xa: tên Kho, giờ sao lưu, truy cập qua trình duyệt, vào từ ngoài nhà, báo cáo tuần, che tên file. Mã nhà, Mã quản trị, thư mục Kho, thư mục sao lưu và token bot chỉ đổi tại máy Kho.</p>
+<h3 id="5-5-mạng">5.5 Mạng</h3>
+<div class="tbl"><table><thead><tr><th>Cổng</th><th>Giao thức</th><th>Dùng để</th></tr></thead><tbody>
+<tr><td>53530</td><td>TCP (HTTPS)</td><td>Mọi trao đổi giữa thiết bị và Kho, và trang web của Kho</td></tr>
+<tr><td>53531</td><td>UDP</td><td>Thiết bị tìm Kho trong mạng nhà</td></tr></tbody></table></div>
+<p><code>setup-hub.ps1</code> mở tường lửa Windows cho app trên mạng <strong>Riêng tư</strong>. Mạng của máy Kho phải được đặt là Riêng tư (Private); nếu là Công cộng, Windows chặn điện thoại tìm thấy Kho. Nên đặt địa chỉ cố định (DHCP reservation) cho máy Kho trên router — không bắt buộc, vì app tự tìm lại Kho khi địa chỉ đổi.</p>
+<p>Máy Kho không được tự ngủ:</p>
+<pre><code>powercfg /change standby-timeout-ac 0</code></pre>
+<h2 id="6-các-gói-liên-quan">6. Các gói liên quan</h2>
+<div class="tbl"><table><thead><tr><th>Gói</th><th>Cần khi</th><th>Cách cài</th></tr></thead><tbody>
+<tr><td>Thư viện Visual C++ 2015–2022 (x64)</td><td>Luôn cần</td><td>Đã kèm trong bản Windows từ 0.42.0. Bản cũ hơn: <code>winget install Microsoft.VCRedist.2015+.x64</code></td></tr>
+<tr><td>ffmpeg</td><td>Xem ảnh HEIC của iPhone, tạo ảnh thu nhỏ cho video</td><td><code>.\setup-hub.ps1 -InstallDir &lt;nơi cài&gt; -Ffmpeg</code>, hoặc <code>winget install Gyan.FFmpeg</code></td></tr>
+<tr><td>HEVC Video Extensions</td><td>Thay cho ffmpeg, chỉ để đọc HEIC</td><td>Microsoft Store</td></tr>
+<tr><td>Tailscale</td><td>Vào Kho từ ngoài nhà</td><td><code>.\setup-hub.ps1 -InstallDir &lt;nơi cài&gt; -Tailscale</code>, rồi <code>tailscale up</code> để đăng nhập</td></tr>
+<tr><td>winget ("App Installer")</td><td>Để script tự cài hai gói trên</td><td>Có sẵn trên Windows 11 và Windows 10 mới; máy cũ cài từ Microsoft Store</td></tr>
+<tr><td>Mô hình nhận dạng ảnh (khoảng 212 MB)</td><td>Tìm ảnh theo nội dung</td><td>App tự tải khi bật tính năng; cần internet một lần</td></tr></tbody></table></div>
+<p>Không có ffmpeg, Tailscale hay mô hình thì Kho vẫn chạy đầy đủ phần lưu trữ và chia sẻ.</p>
+<h2 id="7-vào-kho-từ-ngoài-nhà-tuỳ-chọn">7. Vào Kho từ ngoài nhà (tuỳ chọn)</h2>
+<pre><code>.\setup-hub.ps1 -InstallDir &lt;nơi cài&gt; -Tailscale
+tailscale up
+.\setup-hub.ps1 -InstallDir &lt;nơi cài&gt; -Funnel 8443</code></pre>
+<p>Sau đó trong app bật <strong>Cho phép vào từ ngoài nhà</strong> và nhập địa chỉ script in ra. Điện thoại mở app một lần khi ở nhà để nhận địa chỉ này.</p>
+<p>Mở Kho ra internet là quyết định của chủ nhà: khi đó ai biết địa chỉ cũng tới được trang đăng nhập, và Mã nhà là lớp khoá duy nhất (khoá tạm theo địa chỉ sau nhiều lần nhập sai). Chi tiết và phương án Cloudflare Tunnel ở <code>REMOTE.md</code> trong bộ gói.</p>
+<h2 id="8-cài-thiết-bị">8. Cài thiết bị</h2>
+<p><strong>Android</strong></p>
+<ol><li>Chép file <code>.apk</code> sang máy và mở để cài; cho phép cài từ nguồn này khi được hỏi.</li><li>Mở app, chọn <strong>Thiết bị dùng Kho</strong>, bấm <strong>Quét mã QR của Kho</strong>. Trên máy Kho bấm nút QR ở góc trên phải.</li><li>Nếu Kho đặt chờ duyệt: trang quản trị → <strong>Thiết bị</strong> → duyệt.</li><li>Quyền thông báo, sao lưu ảnh, đồng bộ thư mục: để chủ máy tự bật.</li><li>Máy của người quản trị: <strong>Thiết bị này → nhập Mã quản trị</strong>.</li></ol>
+<p><strong>iPhone, iPad, máy không cài app.</strong> Mở trình duyệt tới địa chỉ của Kho (hiện ở mã QR chia sẻ trên máy Kho), nhập Mã nhà. Lần đầu trình duyệt báo chứng chỉ không tin cậy vì Kho dùng chứng chỉ tự ký; chọn tiếp tục.</p>
+<p><strong>PC khác dùng Kho.</strong> Chép bộ gói sang, bấm đúp <code>CAI-MAY-DUNG-KHO.cmd</code>, chọn <strong>Thiết bị dùng Kho</strong>, rồi <strong>Thiết bị này → Nhập Mã nhà</strong>.</p>
+<h2 id="9-kiểm-tra-và-nghiệm-thu">9. Kiểm tra và nghiệm thu</h2>
+<pre><code>.\kiem-tra.ps1</code></pre>
+<p>Script kiểm: app có chạy và trả lời không, tự chạy cùng Windows, tường lửa, loại mạng, máy có tự ngủ không, thư mục Kho, sao lưu có nằm cùng ổ cứng với Kho không, bot, Mã quản trị, ffmpeg, Tailscale. Sửa hết mục <strong>[LỖI]</strong>; các mục <strong>[lưu ý]</strong> đọc rồi quyết định.</p>
+<p>Nghiệm thu bằng tay, khoảng 15 phút:</p>
+<ul><li>Điện thoại thấy Kho, thanh dung lượng hiện đúng.</li><li>Đưa một file lớn hơn 100 MB lên Kho; tắt wifi giữa chừng rồi bật lại → tải tiếp, không tải lại từ đầu.</li><li>Tải một file từ Kho về điện thoại và mở được.</li><li>Gửi thẳng một file giữa hai thiết bị → hiện ở mục <strong>Đã nhận</strong>.</li><li>Xoá một file → thấy trong <strong>Thùng rác</strong> → khôi phục được.</li><li>Trang web của Kho mở được từ một máy không cài app.</li><li>Bấm <strong>Sao lưu ngay</strong> → chạy xong, thấy thư mục <code>OneNest sao lưu</code> ở ổ sao lưu.</li><li>Khởi động lại máy Kho → app tự mở, điện thoại tự nối lại, không phải quét QR.</li></ul>
+<h2 id="10-cập-nhật-chuyển-máy-gỡ">10. Cập nhật, chuyển máy, gỡ</h2>
+<p><strong>Cập nhật.</strong> Chạy <code>.\setup-hub.ps1 -InstallDir &lt;nơi cài cũ&gt;</code> với bộ gói mới; cấu hình, Mã nhà và dữ liệu giữ nguyên. Điện thoại cài đè APK mới. Cập nhật Kho trước, điện thoại sau. Từ 0.40.0 không hạ cấp về bản cũ hơn.</p>
+<p><strong>Chuyển Kho sang máy khác.</strong> Cài Kho mới như mục 4, đóng app, chép thư mục Kho cũ sang thư mục Kho mới, mở lại. Trên Kho mới vào <strong>Thiết bị này → Nhập Mã nhà</strong> cũ để các thiết bị không phải ghép lại. Sổ thiết bị, hạn mức và lịch sử không đi theo, vì cấu hình bị khoá theo tài khoản Windows của máy cũ.</p>
+<p><strong>Gỡ.</strong> Thoát app ở khay hệ thống; xoá mục <code>ONE-SHARE</code> trong <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>; xoá hai lối tắt; xoá luật tường lửa <code>ONE-SHARE (TCP)</code> và <code>ONE-SHARE (UDP)</code>; xoá thư mục <code>&lt;nơi cài&gt;\app</code>. Thư mục Kho là dữ liệu của chủ nhà — chỉ xoá khi họ bảo.</p>
+<h2 id="11-gặp-trục-trặc">11. Gặp trục trặc</h2>
+<div class="tbl"><table><thead><tr><th>Hiện tượng</th><th>Nguyên nhân hay gặp</th></tr></thead><tbody>
+<tr><td>Bấm đúp <code>CAI-KHO.cmd</code> nháy rồi tắt</td><td>Đang chạy từ trong file nén: giải nén ra thư mục trước</td></tr>
+<tr><td>App không mở, báo thiếu <code>VCRUNTIME140</code></td><td>Dùng bản Windows cũ hơn 0.42.0: cài thư viện Visual C++ (mục 6)</td></tr>
+<tr><td>Điện thoại không thấy Kho</td><td>Mạng của máy Kho đang là "Công cộng"; điện thoại ở wifi khách; tường lửa của phần mềm diệt virus</td></tr>
+<tr><td>Thấy Kho nhưng báo chờ duyệt</td><td>Duyệt ở trang quản trị → Thiết bị</td></tr>
+<tr><td>Ảnh HEIC chỉ hiện biểu tượng</td><td>Chưa có ffmpeg (mục 6)</td></tr>
+<tr><td>Không có winget</td><td>Cài "App Installer" từ Microsoft Store, hoặc bỏ qua ffmpeg và Tailscale</td></tr>
+<tr><td>Mở app thấy "Không mở được khoá đã lưu"</td><td>Đã cài lại Windows hoặc đổi tài khoản: nhập lại Mã nhà đang dùng</td></tr></tbody></table></div>
+  </main>
+  <footer>
+    <span>OneNest · Drive riêng của cả nhà</span>
+    <a href="index.html">Trang chủ</a>
+    <a href="huong-dan.html">Hướng dẫn triển khai</a>
+    <a href="chinh-sach.html">Chính sách quyền riêng tư</a>
+    <a href="mailto:mittohoa@gmail.com">Liên hệ</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneNest — Drive riêng của cả nhà</title>
+<meta name="description" content="OneNest biến một máy tính trong nhà thành kho lưu trữ chung cho mọi thiết bị: không tài khoản, không máy chủ bên ngoài, dữ liệu nằm trên ổ đĩa của bạn.">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="logo.svg" alt="">
+    <span class="brand">One<b>Nest</b></span>
+    <nav>
+      <a href="#tai-ve">Tải về</a>
+      <a href="huong-dan.html">Hướng dẫn triển khai</a>
+      <a href="chinh-sach.html">Quyền riêng tư</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Drive riêng của cả nhà.<br><em>Nằm trong nhà bạn.</em></h1>
+      <p>OneNest biến một máy tính Windows thành Kho lưu trữ chung. Điện thoại và máy tính trong nhà cất file lên, lấy file về, gửi thẳng cho nhau — qua mạng nhà, không qua máy chủ của ai.</p>
+      <div class="cta">
+        <a class="btn" href="#tai-ve">Tải bản 0.42.0</a>
+        <a class="btn ghost" href="huong-dan.html">Xem hướng dẫn triển khai</a>
+      </div>
+      <div class="ver">Windows 10/11 · Android 7 trở lên · iPhone và máy khác dùng qua trình duyệt</div>
+    </div>
+    <div class="orbit" role="img" aria-label="Kho ở giữa, các thiết bị trong nhà quay quanh">
+      <div class="ring r1"></div><div class="ring r2"></div>
+      <div class="spin"><i class="dot" style="left:50%;top:0"></i><i class="dot" style="left:6.7%;top:75%"></i><i class="dot" style="left:93.3%;top:75%"></i></div>
+      <div class="spin b"><i class="dot live" style="left:50%;top:0"></i><i class="dot" style="left:50%;top:100%"></i></div>
+      <div class="hub"><div><small>KHO NHÀ</small><strong>412 GB</strong><small>CÒN TRỐNG</small></div></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Vì sao</h2>
+    <p class="lead">Ảnh và tài liệu của gia đình không cần rời khỏi nhà để được dùng chung.</p>
+    <div class="grid">
+      <div class="card"><h3>Không tài khoản, không máy chủ</h3><p>Mỗi nhà là một hệ độc lập. Nhà phát triển không nhận được dữ liệu nào từ ứng dụng.</p></div>
+      <div class="card"><h3>Mã hoá và Mã nhà</h3><p>Mọi kết nối đều mã hoá. Thiết bị chỉ thấy nhau khi cùng Mã nhà do bạn giữ; thiết bị mới có thể phải chờ duyệt.</p></div>
+      <div class="card"><h3>Ghép bằng một lần quét QR</h3><p>Điện thoại quét mã trên máy Kho là xong. Kho đổi địa chỉ, app tự tìm lại.</p></div>
+      <div class="card"><h3>Tự sao lưu ảnh, đồng bộ thư mục</h3><p>Chỉ chạy trên những thư mục bạn chọn. Đứt mạng giữa chừng thì tải tiếp, không tải lại.</p></div>
+      <div class="card"><h3>Quản trị đầy đủ</h3><p>Dung lượng, sức khoẻ ổ cứng, thùng rác 30 ngày, lịch sử phiên bản, hạn mức và quyền từng thiết bị, lịch sử hoạt động.</p></div>
+      <div class="card"><h3>Cảnh báo khi có chuyện</h3><p>Ổ sắp đầy, ổ báo lỗi, sao lưu thất bại, có máy dò Mã nhà — báo trong app và qua bot Telegram của riêng bạn.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Bắt đầu</h2>
+    <p class="lead">Ba bước, khoảng mười lăm phút.</p>
+    <div class="steps">
+      <div class="card"><h3>Dựng Kho</h3><p>Giải nén bộ gói vào máy Windows, bấm đúp <b>CAI-KHO.cmd</b>, trả lời vài câu hỏi: ổ cài, tên Kho, nơi sao lưu.</p></div>
+      <div class="card"><h3>Ghép thiết bị</h3><p>Cài APK lên điện thoại, chọn "Thiết bị dùng Kho", quét mã QR trên máy Kho.</p></div>
+      <div class="card"><h3>Kiểm lại</h3><p>Chạy <b>kiem-tra.ps1</b>: app, mạng, tường lửa, sao lưu. Sửa hết mục báo lỗi là dùng được.</p></div>
+    </div>
+  </section>
+
+  <section id="tai-ve">
+    <h2>Tải về · bản 0.42.0</h2>
+    <p class="lead">Một bộ gói cho máy Kho, một file APK cho mỗi điện thoại.</p>
+    <table class="dl">
+      <tr><td>Bộ triển khai đầy đủ</td><td>App Windows, ba file APK, script cài, script kiểm tra, mẫu cấu hình, tài liệu. Dùng khi dựng một hệ mới.</td><td><a class="btn" href="https://github.com/mittohoa/onenest/releases/download/v0.42.0/onenest-0.42.0-bo-trien-khai.zip">Tải .zip</a></td></tr>
+      <tr><td>Android</td><td>Hầu hết điện thoại từ 2017 trở đi (arm64).</td><td><a class="btn ghost" href="https://github.com/mittohoa/onenest/releases/download/v0.42.0/onenest-0.42.0-arm64-v8a.apk">Tải .apk</a></td></tr>
+      <tr><td>Android đời cũ</td><td>Máy 32-bit — chỉ dùng khi bản trên báo không cài được.</td><td><a class="btn ghost" href="https://github.com/mittohoa/onenest/releases/download/v0.42.0/onenest-0.42.0-armeabi-v7a.apk">Tải .apk</a></td></tr>
+      <tr><td>Windows</td><td>Riêng app Windows, để cập nhật một Kho đang chạy.</td><td><a class="btn ghost" href="https://github.com/mittohoa/onenest/releases/download/v0.42.0/onenest-0.42.0-windows.zip">Tải .zip</a></td></tr>
+      <tr><td>Mã kiểm</td><td>SHA-256 của từng file trong bản phát hành.</td><td><a class="btn ghost" href="https://github.com/mittohoa/onenest/releases/download/v0.42.0/SHA256SUMS.txt">SHA256SUMS</a></td></tr>
+    </table>
+    <div class="note"><b>Cài ngoài cửa hàng.</b> APK được ký bằng khoá của nhà phát triển nhưng chưa phát hành trên Google Play: Android sẽ hỏi cho phép "cài từ nguồn không xác định". Bản Windows chưa ký mã nên SmartScreen có thể cảnh báo ở lần chạy đầu. Hãy đối chiếu mã SHA-256 sau khi tải. Các bản cũ và ghi chú thay đổi ở <a href="https://github.com/mittohoa/onenest/releases">trang phát hành</a>.</div>
+  </section>
+
+  <footer>
+    <span>OneNest · Drive riêng của cả nhà</span>
+    <a href="huong-dan.html">Hướng dẫn triển khai</a>
+    <a href="chinh-sach.html">Chính sách quyền riêng tư</a>
+    <a href="https://github.com/mittohoa/onenest/releases">Các bản phát hành</a>
+    <a href="mailto:mittohoa@gmail.com">Liên hệ</a>
+  </footer>
+</div>
+</body>
+</html>
