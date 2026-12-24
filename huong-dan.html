@@ -20,7 +20,7 @@
   </header>
   <main class="doc">
 <h1>Hướng dẫn triển khai OneNest</h1>
-<p>Dựng một hệ OneNest mới từ đầu: cài máy Kho, khai báo thông số, cài các gói liên quan, ghép thiết bị và nghiệm thu. Viết cho bản 0.46.0.</p>
+<p>Dựng một hệ OneNest mới từ đầu: cài máy Kho, khai báo thông số, cài các gói liên quan, ghép thiết bị và nghiệm thu. Viết cho bản 0.47.0.</p>
 <p>Mỗi hệ là độc lập: Mã nhà, Mã quản trị, sổ thiết bị và bot đều riêng. Hai hệ không nhìn thấy nhau, và không có gì cần chép từ hệ này sang hệ khác.</p>
 <nav class="toc"><a href="#1-mô-hình">1. Mô hình</a><a href="#2-cần-có">2. Cần có</a><a href="#3-bộ-gói">3. Bộ gói</a><a href="#4-cài-máy-kho">4. Cài máy Kho</a><a href="#5-khai-báo-thông-số">5. Khai báo thông số</a><a href="#6-các-gói-liên-quan">6. Các gói liên quan</a><a href="#7-vào-kho-từ-ngoài-nhà-tuỳ-chọn">7. Vào Kho từ ngoài nhà (tuỳ chọn)</a><a href="#8-cài-thiết-bị">8. Cài thiết bị</a><a href="#9-kiểm-tra-và-nghiệm-thu">9. Kiểm tra và nghiệm thu</a><a href="#10-cập-nhật-chuyển-máy-gỡ">10. Cập nhật, chuyển máy, gỡ</a><a href="#11-gặp-trục-trặc">11. Gặp trục trặc</a></nav>
 <h2 id="1-mô-hình">1. Mô hình</h2>
@@ -75,6 +75,7 @@
 <tr><td><code>-Semantic</code></td><td>Bật tìm ảnh theo nội dung</td><td>Tắt</td></tr>
 <tr><td><code>-Ffmpeg</code></td><td>Cài ffmpeg bằng winget nếu máy chưa có</td><td>Không cài</td></tr>
 <tr><td><code>-Scrcpy</code></td><td>Cài scrcpy bằng winget nếu máy chưa có (điều khiển điện thoại Android từ máy này)</td><td>Không cài</td></tr>
+<tr><td><code>-Uninstall</code></td><td>Gỡ app khỏi máy (giữ dữ liệu Kho và cấu hình); đi cùng <code>-DryRun</code> để xem trước</td><td>—</td></tr>
 <tr><td><code>-Updates</code></td><td>Thư mục chứa các file <code>onenest-&lt;phiên bản&gt;-&lt;abi&gt;.apk</code> để Kho phát cho điện thoại trong nhà</td><td>Thư mục chứa script (bộ gói đã có sẵn APK)</td></tr>
 <tr><td><code>-Tailscale</code></td><td>Cài Tailscale bằng winget nếu máy chưa có</td><td>Không cài</td></tr>
 <tr><td><code>-Funnel</code></td><td>Cổng công khai (443, 8443 hoặc 10000) để mở Kho ra internet qua Tailscale Funnel</td><td>Không mở</td></tr>
@@ -182,8 +183,11 @@ tailscale up
 <ul><li>Điện thoại thấy Kho, thanh dung lượng hiện đúng.</li><li>Đưa một file lớn hơn 100 MB lên Kho; tắt wifi giữa chừng rồi bật lại → tải tiếp, không tải lại từ đầu.</li><li>Tải một file từ Kho về điện thoại và mở được.</li><li>Gửi thẳng một file giữa hai thiết bị → hiện ở mục <strong>Đã nhận</strong>.</li><li>Xoá một file → thấy trong <strong>Thùng rác</strong> → khôi phục được.</li><li>Trang web của Kho mở được từ một máy không cài app.</li><li>Bấm <strong>Sao lưu ngay</strong> → chạy xong, thấy thư mục <code>OneNest sao lưu</code> ở ổ sao lưu.</li><li>Khởi động lại máy Kho → app tự mở, điện thoại tự nối lại, không phải quét QR.</li></ul>
 <h2 id="10-cập-nhật-chuyển-máy-gỡ">10. Cập nhật, chuyển máy, gỡ</h2>
 <p><strong>Cập nhật.</strong> Chạy <code>.\setup-hub.ps1 -InstallDir &lt;nơi cài cũ&gt;</code> với bộ gói mới; cấu hình, Mã nhà và dữ liệu giữ nguyên. Điện thoại đang chạy bản 0.46.0 trở lên tự thấy dòng <strong>Kho có bản … · Cập nhật</strong> trên màn hình chính (Kho phát APK có sẵn trong bộ gói); máy chạy bản cũ hơn thì cài đè APK mới bằng tay một lần. Cập nhật Kho trước, điện thoại sau. Từ 0.40.0 không hạ cấp về bản cũ hơn.</p>
-<p><strong>Chuyển Kho sang máy khác.</strong> Cài Kho mới như mục 4, đóng app, chép thư mục Kho cũ sang thư mục Kho mới, mở lại. Trên Kho mới vào <strong>Thiết bị này → Nhập Mã nhà</strong> cũ để các thiết bị không phải ghép lại. Sổ thiết bị, hạn mức và lịch sử không đi theo, vì cấu hình bị khoá theo tài khoản Windows của máy cũ.</p>
-<p><strong>Gỡ.</strong> Thoát app ở khay hệ thống; xoá mục <code>ONE-SHARE</code> trong <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>; xoá hai lối tắt; xoá luật tường lửa <code>ONE-SHARE (TCP)</code> và <code>ONE-SHARE (UDP)</code>; xoá thư mục <code>&lt;nơi cài&gt;\app</code>. Thư mục Kho là dữ liệu của chủ nhà — chỉ xoá khi họ bảo.</p>
+<p><strong>Chuyển Kho sang máy khác (hoặc cài lại Windows).</strong></p>
+<ol><li>Trên Kho cũ: <strong>Thiết bị này → Chuyển máy &amp; khôi phục → Xuất cấu hình Kho ra file</strong>, đặt mật khẩu (ít nhất 8 ký tự). Cất file <code>.onenest</code> ra ngoài máy.</li><li>Chép thư mục dữ liệu Kho sang máy mới (nên giữ nguyên đường dẫn, ví dụ <code>D:\ONE-SHARE\kho</code>).</li><li>Cài Kho trên máy mới như mục 4. Ở màn hình đầu tiên của app bấm <strong>Đã có file cấu hình Kho xuất từ máy cũ? Nhập vào đây</strong>, chọn file, gõ mật khẩu, rồi mở lại app.</li><li>Nếu đường dẫn Kho trên máy mới khác máy cũ, app hỏi lại nơi lưu: chọn thư mục vừa chép.</li></ol>
+<p>Thiết bị trong nhà không phải ghép lại; sổ thiết bị, hạn mức, bot và chính sách đi theo. Lịch sử hoạt động và ảnh thu nhỏ không đi theo (ảnh thu nhỏ tự tạo lại). File cấu hình cùng mật khẩu cho trọn quyền của Kho — giữ như chìa khoá nhà, và nên xuất lại sau khi đổi Mã nhà hay thêm thiết bị.</p>
+<p>Không có file cấu hình thì vẫn chuyển được: trên Kho mới vào <strong>Thiết bị này → Nhập Mã nhà</strong> cũ; khi đó sổ thiết bị và hạn mức phải làm lại.</p>
+<p><strong>Gỡ.</strong> <code>.\setup-hub.ps1 -Uninstall</code> (thêm <code>-DryRun</code> để xem trước): đóng app, bỏ tự chạy cùng Windows, xoá lối tắt, luật tường lửa, thư mục app. Dữ liệu Kho và cấu hình (<code>%APPDATA%\com.oneshare\one_share</code>) được giữ lại; muốn xoá hẳn thì tự xoá hai nơi đó.</p>
 <h2 id="11-gặp-trục-trặc">11. Gặp trục trặc</h2>
 <div class="tbl"><table><thead><tr><th>Hiện tượng</th><th>Nguyên nhân hay gặp</th></tr></thead><tbody>
 <tr><td>Bấm đúp <code>CAI-KHO.cmd</code> nháy rồi tắt</td><td>Đang chạy từ trong file nén: giải nén ra thư mục trước</td></tr>
