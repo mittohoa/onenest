@@ -20,7 +20,7 @@
   </header>
   <main class="doc">
 <h1>Chính sách quyền riêng tư — OneNest</h1>
-<p><em>Cập nhật: 24/12/2026</em></p>
+<p><em>Cập nhật: 30/12/2026</em></p>
 <p>OneNest là ứng dụng lưu trữ và chia sẻ file trong mạng nội bộ của bạn.</p>
 <nav class="toc"><a href="#dữ-liệu-chúng-tôi-thu-thập">Dữ liệu chúng tôi thu thập</a><a href="#dữ-liệu-của-bạn-nằm-ở-đâu">Dữ liệu của bạn nằm ở đâu</a><a href="#quyền-ứng-dụng-yêu-cầu">Quyền ứng dụng yêu cầu</a><a href="#tính-năng-tuỳ-chọn-có-gửi-dữ-liệu-ra-ngoài">Tính năng tuỳ chọn có gửi dữ liệu ra ngoài</a><a href="#sao-lưu-của-hệ-điều-hành">Sao lưu của hệ điều hành</a><a href="#trẻ-em">Trẻ em</a><a href="#thay-đổi">Thay đổi</a><a href="#liên-hệ">Liên hệ</a></nav>
 <h2 id="dữ-liệu-chúng-tôi-thu-thập">Dữ liệu chúng tôi thu thập</h2>
@@ -33,6 +33,9 @@
 <p>Nếu bạn tự bật <strong>cảnh báo qua Telegram</strong> và nhập bot của riêng bạn, máy làm Kho sẽ gửi các thông báo trạng thái (ví dụ: ổ sắp đầy, tên thiết bị, địa chỉ IP nội bộ, tên file trong nhật ký khi bạn yêu cầu) tới Telegram. Dữ liệu này đi tới bot và kênh do bạn kiểm soát, theo chính sách của Telegram. Tính năng này tắt theo mặc định.</p>
 <p><strong>Vào Kho từ ngoài nhà</strong> (mặc định tắt): nếu bạn tự bật và cấu hình một địa chỉ từ xa (Tailscale hoặc Cloudflare), kết nối tới Kho của bạn đi qua dịch vụ đó, theo chính sách của họ. Nội dung vẫn được mã hoá giữa thiết bị và Kho, và vẫn cần Mã nhà.</p>
 <p><strong>Tìm ảnh theo nội dung</strong> (mặc định tắt): khi bạn bật trên máy Kho, app tải một lần mô hình nhận dạng (khoảng 212 MB) từ huggingface.co. Việc phân tích ảnh chạy hoàn toàn trên máy Kho; không ảnh nào được gửi đi.</p>
+<p><strong>Nhận ra người trong ảnh</strong> (mặc định tắt): khi quản trị viên bật trên máy Kho, app tải một lần bộ nhận dạng (khoảng 37 MB) từ huggingface.co rồi gom ảnh theo khuôn mặt ngay trên máy Kho. Dữ liệu khuôn mặt được mã hoá, chỉ nằm trên máy đó, không gửi cho chúng tôi hay bên nào khác, và không xem được từ internet. Tắt tính năng là xoá toàn bộ dữ liệu này. Hãy hỏi ý kiến người có mặt trong ảnh trước khi bật.</p>
+<p><strong>Bản đồ nơi chụp</strong>: máy Kho đọc toạ độ có sẵn trong ảnh của bạn để gom theo nơi. Bản đồ và tên nơi đóng sẵn trong app; không toạ độ nào được gửi cho chúng tôi hay máy chủ bản đồ nào, và không xem được từ internet. Dữ liệu bản đồ: Natural Earth; tên nơi: GeoNames (CC BY 4.0).</p>
+<p><strong>Album chung mở cho khách</strong> (mặc định đóng): khi bạn bấm "Mở cho khách", người có mã QR hoặc link kèm mã mở xem được ảnh trong đúng album đó và gửi ảnh vào Kho của bạn, tới khi bạn đóng hoặc hết hạn. Ảnh họ tải về đã được bỏ vị trí chụp và thông tin máy. Ảnh họ gửi chỉ nằm trên Kho của bạn và chờ bạn duyệt.</p>
 <p><strong>Báo cáo lỗi app</strong>: khi app bị văng, thông tin lỗi chỉ được lưu trên chính máy đó. Lần mở sau app cho bạn xem toàn bộ nội dung; chỉ khi bạn bấm "Gửi về Kho" nó mới được gửi, và chỉ tới Kho của bạn, không tới nhà phát triển hay máy chủ nào khác.</p>
 <p>Ngoài các trường hợp trên, ứng dụng không kết nối tới máy chủ nào ngoài các thiết bị của bạn.</p>
 <h2 id="sao-lưu-của-hệ-điều-hành">Sao lưu của hệ điều hành</h2>
